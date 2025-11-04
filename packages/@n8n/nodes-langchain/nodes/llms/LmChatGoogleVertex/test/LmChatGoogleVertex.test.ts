@@ -145,5 +145,45 @@ describe('LmChatGoogleVertex - Thinking Budget', () => {
 				}),
 			);
 		});
+
+		it('should pass through Anthropic Claude model on Vertex without thinkingBudget', async () => {
+			const mockContext = setupMockContext();
+
+			mockContext.getNodeParameter = jest.fn().mockImplementation((paramName: string) => {
+				if (paramName === 'modelName')
+					return 'publishers/anthropic/models/claude-3-5-sonnet@20240620';
+				if (paramName === 'projectId') return 'test-project';
+				if (paramName === 'options') {
+					return {
+						maxOutputTokens: 1024,
+						temperature: 0.2,
+						topK: 20,
+						topP: 0.8,
+					};
+				}
+				if (paramName === 'options.safetySettings.values') return null;
+				return undefined;
+			});
+
+			await lmChatGoogleVertex.supplyData.call(mockContext, 0);
+			expect(MockedChatVertexAI).toHaveBeenCalledTimes(1);
+			const callArgs = MockedChatVertexAI.mock.calls[0][0];
+			expect(callArgs).not.toHaveProperty('thinkingBudget');
+			expect(callArgs).toMatchObject({
+				authOptions: {
+					projectId: 'test-project',
+					credentials: {
+						client_email: 'test@n8n.io',
+						private_key: 'test-private-key',
+					},
+				},
+				location: 'us-central1',
+				model: 'publishers/anthropic/models/claude-3-5-sonnet@20240620',
+				topK: 20,
+				topP: 0.8,
+				temperature: 0.2,
+				maxOutputTokens: 1024,
+			});
+		});
 	});
 });

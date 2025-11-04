@@ -88,7 +88,7 @@ export class LmChatGoogleVertex implements INodeType {
 				name: 'modelName',
 				type: 'string',
 				description:
-					'The model which will generate the completion. <a href="https://cloud.google.com/vertex-ai/generative-ai/docs/learn/models">Learn more</a>.',
+					'The model which will generate the completion. Supports Gemini (e.g. gemini-2.5-flash) and Anthropic Claude on Vertex (e.g. publishers/anthropic/models/claude-3-5-sonnet@20240620). <a href="https://cloud.google.com/vertex-ai/generative-ai/docs/learn/models">Learn more</a>.',
 				default: 'gemini-2.5-flash',
 			},
 			getAdditionalOptions({ supportsThinkingBudget: true }),
@@ -213,7 +213,8 @@ export class LmChatGoogleVertex implements INodeType {
 			if (e?.message?.startsWith('Unable to verify model params')) {
 				throw new NodeOperationError(this.getNode(), e as JsonObject, {
 					message: 'Unsupported model',
-					description: "Only models starting with 'gemini' are supported.",
+					description:
+						"Supported models are Gemini (names starting with 'gemini') and Anthropic Claude on Vertex (names starting with 'publishers/anthropic/models/claude').",
 				});
 			}
 
